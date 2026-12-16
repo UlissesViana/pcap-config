@@ -1,0 +1,48 @@
+# Salve este arquivo no repositório em: .github/workflows/atualizar-parametros.yml
+name: Atualizar parametros
+
+on:
+  schedule:
+    # O cron do GitHub usa UTC. Brasília = UTC-3 (sem horário de verão).
+    - cron: "0 11 * * *"   # 08:00 em Brasília
+    - cron: "0 20 * * *"   # 17:00 em Brasília
+  workflow_dispatch:        # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: write           # necessário para fazer commit
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Definir valores conforme o horário
+        run: |
+          HORA=$(TZ=America/Sao_Paulo date +%H)
+          if [ "$HORA" -lt 12 ]; then
+            echo "MODO=manha" >> $GITHUB_ENV
+          else
+            echo "MODO=tarde" >> $GITHUB_ENV
+          fi
+
+      # ===== AJUSTE AQUI: o arquivo e os parâmetros que devem mudar =====
+      - name: Alterar parâmetros do arquivo
+        run: |
+          ARQUIVO="config.json"
+          if [ "$MODO" = "manha" ]; then
+            jq '.ativo = true  | .modo = "manha"' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+          else
+            jq '.ativo = false | .modo = "tarde"' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+          fi
+          # Para arquivos de texto/.env/.yml simples, use sed, por exemplo:
+          # sed -i 's/^MODO=.*/MODO='"$MODO"'/' .env
+
+      - name: Commit e push
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nada mudou." && exit 0
+          git commit -m "Atualiza parâmetros ($MODO) - $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
+          git push

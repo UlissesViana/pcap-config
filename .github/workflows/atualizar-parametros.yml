@@ -31,12 +31,11 @@ jobs:
         run: |
           ARQUIVO="config.json"
           if [ "$MODO" = "manha" ]; then
-            jq '.ativo = true  | .modo = "manha"' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 324 | .sleep_s = 120'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           else
-            jq '.ativo = false | .modo = "tarde"' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 322 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           fi
-          # Para arquivos de texto/.env/.yml simples, use sed, por exemplo:
-          # sed -i 's/^MODO=.*/MODO='"$MODO"'/' .env
+          cat "$ARQUIVO"
 
       - name: Commit e push
         run: |

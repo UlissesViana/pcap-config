@@ -4,8 +4,8 @@ name: Atualizar parametros
 on:
   schedule:
     # O cron do GitHub usa UTC. Brasília = UTC-3 (sem horário de verão).
-    - cron: "0 10 * * *"   # 08:00 em Brasília
-    - cron: "0 20 * * *"   # 17:00 em Brasília
+    - cron: "0 8 * * *"   # 08:00 em Brasília
+    - cron: "0 22 * * *"   # 17:00 em Brasília
   workflow_dispatch:        # permite rodar manualmente pela aba Actions
 
 permissions:
@@ -31,9 +31,9 @@ jobs:
         run: |
           ARQUIVO="config.json"
           if [ "$MODO" = "manha" ]; then
-            jq --indent 2 '.version = 324 | .sleep_s = 120'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 120 | .sleep_s = 120'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           else
-            jq --indent 2 '.version = 322 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 1200 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           fi
           cat "$ARQUIVO"
 

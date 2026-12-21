@@ -1,6 +1,6 @@
 {
-  "version": 1200,
-  "sleep_s": 1200,
+  "version": 1201,
+  "sleep_s": 120,
   "zero_in": 2.3,
   "span_in": 3,
   "zero_out": 0,

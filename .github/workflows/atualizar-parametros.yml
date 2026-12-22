@@ -1,12 +1,17 @@
-# Salve este arquivo no repositório em: .github/workflows/atualizar-parametros.yml
 name: Atualizar parametros
 
 on:
   schedule:
     # O cron do GitHub usa UTC. Brasília = UTC-3 (sem horário de verão).
-    - cron: "0 13 * * *"   # 08:00 em Brasília
-    - cron: "0 23 * * *"   # 17:00 em Brasília
-  workflow_dispatch:        # permite rodar manualmente pela aba Actions
+    - cron: "0 11 * * *"   # 08:00 em Brasília -> manhã
+    - cron: "0 20 * * *"   # 17:00 em Brasília -> tarde
+  workflow_dispatch:        # rodar manualmente pela aba Actions
+    inputs:
+      modo:
+        description: "Qual configuração aplicar"
+        type: choice
+        options: [manha, tarde]
+        default: manha
 
 permissions:
   contents: write           # necessário para fazer commit
@@ -17,23 +22,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Definir valores conforme o horário
+      # Decide pelo agendamento que disparou (não pela hora atual),
+      # assim um atraso do GitHub não troca a configuração.
+      - name: Definir modo
+        env:
+          AGENDA: ${{ github.event.schedule }}
+          MODO_MANUAL: ${{ inputs.modo }}
         run: |
-          HORA=$(TZ=America/Sao_Paulo date +%H)
-          if [ "$HORA" -lt 12 ]; then
-            echo "MODO=manha" >> $GITHUB_ENV
+          if [ "$AGENDA" = "0 11 * * *" ]; then
+            MODO=manha
+          elif [ "$AGENDA" = "0 20 * * *" ]; then
+            MODO=tarde
+          elif [ -n "$MODO_MANUAL" ]; then
+            MODO="$MODO_MANUAL"
           else
-            echo "MODO=tarde" >> $GITHUB_ENV
+            echo "Disparo desconhecido, nada a fazer."; exit 1
           fi
+          echo "MODO=$MODO" >> $GITHUB_ENV
+          echo "Modo: $MODO"
 
-      # ===== AJUSTE AQUI: o arquivo e os parâmetros que devem mudar =====
       - name: Alterar parâmetros do arquivo
         run: |
           ARQUIVO="config.json"
           if [ "$MODO" = "manha" ]; then
-            jq --indent 2 '.version = 300 | .sleep_s = 300'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 324 | .sleep_s = 120'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           else
-            jq --indent 2 '.version = 1200 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 322 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           fi
           cat "$ARQUIVO"
 

@@ -2,7 +2,7 @@
   "version": 322,
   "sleep_s": 1200,
   "zero_in": 0,
-  "span_in": 3,
+  "span_in": 1,
   "zero_out": 0,
   "span_out": 100,
   "wifi_dbm": 13,

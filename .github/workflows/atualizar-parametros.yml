@@ -29,9 +29,9 @@ jobs:
           AGENDA: ${{ github.event.schedule }}
           MODO_MANUAL: ${{ inputs.modo }}
         run: |
-          if [ "$AGENDA" = "0 11 * * *" ]; then
+          if [ "$AGENDA" = "0 7 * * *" ]; then
             MODO=manha
-          elif [ "$AGENDA" = "0 20 * * *" ]; then
+          elif [ "$AGENDA" = "0 16 * * *" ]; then
             MODO=tarde
           elif [ -n "$MODO_MANUAL" ]; then
             MODO="$MODO_MANUAL"

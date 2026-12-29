@@ -45,7 +45,7 @@ jobs:
         run: |
           ARQUIVO="config.json"
           if [ "$MODO" = "manha" ]; then
-            jq --indent 2 '.version = 324 | .sleep_s = 120'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
+            jq --indent 2 '.version = 324 | .sleep_s = 600'  "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           else
             jq --indent 2 '.version = 322 | .sleep_s = 1200' "$ARQUIVO" > tmp && mv tmp "$ARQUIVO"
           fi

@@ -3,8 +3,8 @@ name: Atualizar parametros
 on:
   schedule:
     # O cron do GitHub usa UTC. Brasília = UTC-3 (sem horário de verão).
-    - cron: "0 7 * * *"   # 08:00 em Brasília -> manhã
-    - cron: "0 16 * * *"   # 17:00 em Brasília -> tarde
+    - cron: "0 4 * * *"   # 08:00 em Brasília -> manhã
+    - cron: "0 14 * * *"   # 17:00 em Brasília -> tarde
   workflow_dispatch:        # rodar manualmente pela aba Actions
     inputs:
       modo:
@@ -29,9 +29,9 @@ jobs:
           AGENDA: ${{ github.event.schedule }}
           MODO_MANUAL: ${{ inputs.modo }}
         run: |
-          if [ "$AGENDA" = "0 7 * * *" ]; then
+          if [ "$AGENDA" = "0 4 * * *" ]; then
             MODO=manha
-          elif [ "$AGENDA" = "0 16 * * *" ]; then
+          elif [ "$AGENDA" = "0 14 * * *" ]; then
             MODO=tarde
           elif [ -n "$MODO_MANUAL" ]; then
             MODO="$MODO_MANUAL"
